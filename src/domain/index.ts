@@ -1,6 +1,6 @@
 export * from './typen'
 export { kuerzelFehler, schlageKuerzelVor } from './kuerzel'
-export { aendereEinstellungen, fuegeRundeHinzu, korrigiereEintrag, loescheRunde, setzeAnsicht } from './partie'
+export { aendereEinstellungen, entferneSpieler, fuegeRundeHinzu, fuegeSpielerHinzu, korrigiereEintrag, loescheRunde, setzeAnsicht } from './partie'
 export { stand } from './stand'
 export type { EndeHinweis, SpielerStand, Stand, Zelle } from './stand'
 export { aenderePartie, aendereSpiel, leererZustand, legePartieAn, legeSpielAn, loescheSpiel, neuerZustand } from './zustand'

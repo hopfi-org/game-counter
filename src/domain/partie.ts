@@ -68,3 +68,21 @@ export function loescheRunde(partie: Partie, rundenIndex: number): Partie {
 export function aendereEinstellungen(partie: Partie, einstellungen: Einstellungen): Partie {
   return { ...partie, einstellungen: pruefeEinstellungen(einstellungen) }
 }
+
+/** Nachzügler: nimmt erst ab der nächsten Runde teil. */
+export function fuegeSpielerHinzu(partie: Partie, spieler: SpielerEingabe): Partie {
+  pruefeSpieler(spieler, partie.spieler.map((s) => s.kuerzel))
+  const neu = { id: neueId(), name: spieler.name.trim(), kuerzel: spieler.kuerzel.trim() }
+  return { ...partie, spieler: [...partie.spieler, neu] }
+}
+
+/** Entfernt einen Spieler, solange er keine Punktwerte hat. */
+export function entferneSpieler(partie: Partie, spielerId: Id): Partie {
+  const spieler = partie.spieler.find((s) => s.id === spielerId)
+  if (!spieler) throw new DomaenenFehler('Diesen Spieler gibt es in der Partie nicht.')
+  if (partie.runden.some((r) => r.eintraege[spielerId])) {
+    throw new DomaenenFehler(`${spieler.name} hat bereits Punktwerte und kann nicht entfernt werden.`)
+  }
+  if (partie.spieler.length === 1) throw new DomaenenFehler('Eine Partie braucht mindestens einen Spieler.')
+  return { ...partie, spieler: partie.spieler.filter((s) => s.id !== spielerId) }
+}

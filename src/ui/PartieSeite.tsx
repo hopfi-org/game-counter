@@ -5,6 +5,7 @@ import type { SeitenProps } from './App'
 import { punkteText } from './format'
 import { Korrektur } from './Korrektur'
 import { PartieEinstellungen } from './PartieEinstellungen'
+import { SpielerVerwalten } from './SpielerVerwalten'
 import { Kuerzel } from './Kuerzel'
 import { pfad } from './navigation'
 import { Rundeneingabe } from './Rundeneingabe'
@@ -13,6 +14,7 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
   const partie = zustand.partien.find((p) => p.id === partieId)
   const [eingabeOffen, setEingabeOffen] = useState(false)
   const [einstellungenOffen, setEinstellungenOffen] = useState(false)
+  const [spielerOffen, setSpielerOffen] = useState(false)
   const [korrektur, setKorrektur] = useState<{ runde: number; spielerId: Id }>()
 
   if (!partie) {
@@ -65,6 +67,9 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         <button type="button" class="knopf primaer gross" onClick={() => setEingabeOffen(true)}>
           Neue Runde
         </button>
+        <button type="button" class="knopf" onClick={() => setSpielerOffen(true)}>
+          Spieler
+        </button>
         <button type="button" class="knopf" onClick={() => setEinstellungenOffen(true)}>
           Einstellungen
         </button>
@@ -81,6 +86,10 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
           }}
         />
       )}
+      {spielerOffen && (
+        <SpielerVerwalten partie={partie} onAendern={(neu) => aendere(() => neu)} onSchliessen={() => setSpielerOffen(false)} />
+      )}
+
       {einstellungenOffen && (
         <PartieEinstellungen
           partie={partie}
