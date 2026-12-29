@@ -61,3 +61,17 @@ export function legePartieAn(
   const partie = neuePartie(spiel, spieler, jetzt)
   return { zustand: { ...zustand, partien: [...zustand.partien, partie] }, partie }
 }
+
+export function loeschePartie(zustand: Zustand, partieId: Id): Zustand {
+  return { ...zustand, partien: zustand.partien.filter((p) => p.id !== partieId) }
+}
+
+/**
+ * Spieler für eine neue Partie: die der zuletzt angelegten Partie desselben
+ * Spiels, sonst die der zuletzt angelegten Partie überhaupt, sonst keine.
+ */
+export function schlageSpielerVor(zustand: Zustand, spielId: Id): SpielerEingabe[] {
+  const partien = [...zustand.partien].reverse()
+  const vorlage = partien.find((p) => p.spielId === spielId) ?? partien[0]
+  return vorlage ? vorlage.spieler.map(({ name, kuerzel }) => ({ name, kuerzel })) : []
+}

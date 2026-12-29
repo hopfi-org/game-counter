@@ -49,4 +49,10 @@ describe('Korrekturen', () => {
     expect(() => korrigiereEintrag(partie, 3, partie.spieler[0].id, { punkte: 1 })).toThrow(DomaenenFehler)
     expect(() => loescheRunde(partie, 3)).toThrow(DomaenenFehler)
   })
+
+  it('verlangt ganze Zahlen als Punktwerte', () => {
+    const partie = mitRunden(testPartie(), [[1, 2]])
+    expect(() => korrigiereEintrag(partie, 0, partie.spieler[0].id, { punkte: 1.5 })).toThrow(/ganze Zahl/)
+    expect(() => mitRunden(partie, [[Number.NaN, 0]])).toThrow(/ganze Zahl/)
+  })
 })

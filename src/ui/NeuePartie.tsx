@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
-import { DomaenenFehler, kuerzelFehler, legePartieAn, schlageKuerzelVor } from '../domain'
+import { DomaenenFehler, kuerzelFehler, legePartieAn, schlageKuerzelVor, schlageSpielerVor } from '../domain'
+import type { Id, Zustand } from '../domain'
 import type { SeitenProps } from './App'
 import { navigiere, pfad } from './navigation'
 
@@ -16,13 +17,40 @@ function leereZeile(): Zeile {
   return { schluessel: naechsterSchluessel++, name: '', kuerzel: '', kuerzelFest: false }
 }
 
+/** Spieler-Vorschlag als Formularzeilen; ohne Vorschlag eine leere Zeile. */
+function vorschlag(zustand: Zustand, spielId: Id): Zeile[] {
+  const spieler = schlageSpielerVor(zustand, spielId)
+  if (spieler.length === 0) return [leereZeile()]
+  // Übernommene Kürzel bleiben, bis der Name geändert wird.
+  return spieler.map((s) => ({ schluessel: naechsterSchluessel++, ...s, kuerzelFest: false }))
+}
+
 export function NeuePartie({ zustand, setZustand }: SeitenProps) {
   const [spielId, setSpielId] = useState(zustand.spiele[0]?.id ?? '')
-  const [zeilen, setZeilen] = useState<Zeile[]>(() => [leereZeile()])
+  const [zeilen, setZeilen] = useState<Zeile[]>(() => vorschlag(zustand, spielId))
+  // Solange die Liste unberührt ist, folgt der Vorschlag der Spielwahl.
+  const [bearbeitet, setBearbeitet] = useState(false)
   const [fehler, setFehler] = useState<string>()
 
+  const waehleSpiel = (id: Id) => {
+    setSpielId(id)
+    if (!bearbeitet) setZeilen(vorschlag(zustand, id))
+  }
+
+  const bearbeite = (aenderung: (alt: Zeile[]) => Zeile[]) => {
+    setBearbeitet(true)
+    setZeilen(aenderung)
+  }
+
+  const verschiebe = (i: number, richtung: -1 | 1) =>
+    bearbeite((alt) => {
+      const neu = [...alt]
+      ;[neu[i], neu[i + richtung]] = [neu[i + richtung], neu[i]]
+      return neu
+    })
+
   const aendere = (i: number, aenderung: Partial<Zeile>) =>
-    setZeilen((alt) => {
+    bearbeite((alt) => {
       const neu = alt.map((z, j) => (j === i ? { ...z, ...aenderung } : z))
       const z = neu[i]
       if (!z.kuerzelFest) {
@@ -55,7 +83,7 @@ export function NeuePartie({ zustand, setZustand }: SeitenProps) {
       <form onSubmit={starte} class="formular">
         <div class="feld">
           <label for="spielwahl">Spiel</label>
-          <select id="spielwahl" value={spielId} onChange={(e) => setSpielId(e.currentTarget.value)}>
+          <select id="spielwahl" value={spielId} onChange={(e) => waehleSpiel(e.currentTarget.value)}>
             {zustand.spiele.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -92,12 +120,38 @@ export function NeuePartie({ zustand, setZustand }: SeitenProps) {
                     autocomplete="off"
                     onInput={(e) => aendere(i, { kuerzel: e.currentTarget.value, kuerzelFest: true })}
                   />
+                  <button
+                    type="button"
+                    class="mini"
+                    aria-label={`Spieler ${nr} nach oben`}
+                    disabled={i === 0}
+                    onClick={() => verschiebe(i, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="mini"
+                    aria-label={`Spieler ${nr} nach unten`}
+                    disabled={i === zeilen.length - 1}
+                    onClick={() => verschiebe(i, 1)}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="mini"
+                    aria-label={`Spieler ${nr} entfernen`}
+                    onClick={() => bearbeite((alt) => alt.filter((_, j) => j !== i))}
+                  >
+                    ✕
+                  </button>
                   {kollision && <span class="feldfehler">{kollision}</span>}
                 </li>
               )
             })}
           </ol>
-          <button type="button" class="knopf" onClick={() => setZeilen((alt) => [...alt, leereZeile()])}>
+          <button type="button" class="knopf" onClick={() => bearbeite((alt) => [...alt, leereZeile()])}>
             Spieler hinzufügen
           </button>
         </fieldset>

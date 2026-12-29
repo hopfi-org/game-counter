@@ -1,13 +1,22 @@
 import { useState } from 'preact/hooks'
-import { aenderePartie, fuegeRundeHinzu, korrigiereEintrag, loescheRunde, setzeAnsicht, stand } from '../domain'
+import {
+  aenderePartie,
+  beendePartie,
+  fuegeRundeHinzu,
+  korrigiereEintrag,
+  loeschePartie,
+  loescheRunde,
+  setzeAnsicht,
+  stand,
+} from '../domain'
 import type { Id, Partie, Stand, Zelle } from '../domain'
 import type { SeitenProps } from './App'
-import { punkteText } from './format'
+import { datumText, punkteText } from './format'
 import { Korrektur } from './Korrektur'
 import { PartieEinstellungen } from './PartieEinstellungen'
 import { SpielerVerwalten } from './SpielerVerwalten'
 import { Kuerzel } from './Kuerzel'
-import { pfad } from './navigation'
+import { navigiere, pfad } from './navigation'
 import { Rundeneingabe } from './Rundeneingabe'
 
 export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { partieId: string }) {
@@ -28,7 +37,20 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
 
   const s = stand(partie)
   const mitPhasen = partie.einstellungen.phasen !== undefined
+  const offen = partie.status === 'offen'
   const aendere = (aenderung: (p: Partie) => Partie) => setZustand(aenderePartie(zustand, partie.id, aenderung))
+
+  const beenden = () => {
+    if (confirm('Partie beenden? Danach sind keine Eingaben mehr möglich.')) {
+      aendere((p) => setzeAnsicht(beendePartie(p), 'summe'))
+    }
+  }
+  const loeschen = () => {
+    if (confirm(`Partie „${partie.spielName}“ endgültig löschen?`)) {
+      setZustand(loeschePartie(zustand, partie.id))
+      navigiere({ seite: 'uebersicht' }, true)
+    }
+  }
 
   return (
     <main class="seite">
@@ -39,7 +61,13 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         <h1>{partie.spielName}</h1>
       </header>
 
-      <EndeHinweise partie={partie} s={s} />
+      {offen ? (
+        <EndeHinweise partie={partie} s={s} />
+      ) : (
+        <p class="ende-hinweis">
+          Endstand – beendet am {datumText(partie.beendetAm ?? partie.erstelltAm)}
+        </p>
+      )}
 
       <div class="umschalter" role="group" aria-label="Ansicht">
         {(['liste', 'summe'] as const).map((a) => (
@@ -54,24 +82,42 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         ))}
       </div>
 
-      {partie.ansicht === 'liste' ? <Liste
+      {partie.ansicht === 'liste' ? (
+        <Liste
           partie={partie}
           s={s}
-          onZelle={(runde, spielerId) => setKorrektur({ runde, spielerId })}
-          onRundeLoeschen={(runde) => {
-            if (confirm(`Runde ${runde + 1} wirklich löschen?`)) aendere((p) => loescheRunde(p, runde))
-          }}
-        /> : <Summe partie={partie} s={s} />}
+          onZelle={offen ? (runde, spielerId) => setKorrektur({ runde, spielerId }) : undefined}
+          onRundeLoeschen={
+            offen
+              ? (runde) => {
+                  if (confirm(`Runde ${runde + 1} wirklich löschen?`)) aendere((p) => loescheRunde(p, runde))
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <Summe partie={partie} s={s} />
+      )}
 
+      {offen && (
+        <div class="aktionen">
+          <button type="button" class="knopf primaer gross" onClick={() => setEingabeOffen(true)}>
+            Neue Runde
+          </button>
+          <button type="button" class="knopf" onClick={() => setSpielerOffen(true)}>
+            Spieler
+          </button>
+          <button type="button" class="knopf" onClick={() => setEinstellungenOffen(true)}>
+            Einstellungen
+          </button>
+          <button type="button" class="knopf" onClick={beenden}>
+            Partie beenden
+          </button>
+        </div>
+      )}
       <div class="aktionen">
-        <button type="button" class="knopf primaer gross" onClick={() => setEingabeOffen(true)}>
-          Neue Runde
-        </button>
-        <button type="button" class="knopf" onClick={() => setSpielerOffen(true)}>
-          Spieler
-        </button>
-        <button type="button" class="knopf" onClick={() => setEinstellungenOffen(true)}>
-          Einstellungen
+        <button type="button" class="knopf gefahr" onClick={loeschen}>
+          Partie löschen
         </button>
       </div>
 
@@ -158,8 +204,9 @@ function Fuehrt() {
 interface ListeProps {
   partie: Partie
   s: Stand
-  onZelle: (runde: number, spielerId: Id) => void
-  onRundeLoeschen: (runde: number) => void
+  /** Fehlt bei beendeten Partien: dann keine Korrekturen. */
+  onZelle?: (runde: number, spielerId: Id) => void
+  onRundeLoeschen?: (runde: number) => void
 }
 
 function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
@@ -194,8 +241,11 @@ function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
                 const kuerzel = partie.spieler[i].kuerzel
                 return (
                   <td key={st.spielerId}>
-                    {zelle.art === 'nichtTeilgenommen' ? (
-                      <span class="nicht-teilgenommen" aria-label={`Runde ${r + 1}, ${kuerzel}: nicht teilgenommen`}>
+                    {zelle.art === 'nichtTeilgenommen' || !onZelle ? (
+                      <span
+                        class={zelle.art === 'nichtTeilgenommen' ? 'nicht-teilgenommen' : zelle.verfall ? 'verfall' : undefined}
+                        aria-label={`Runde ${r + 1}, ${kuerzel}: ${zellBeschreibung(zelle)}`}
+                      >
                         {zellText(zelle)}
                       </span>
                     ) : (
@@ -212,9 +262,16 @@ function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
                 )
               })}
               <td>
-                <button type="button" class="runde-loeschen" aria-label={`Runde ${r + 1} löschen`} onClick={() => onRundeLoeschen(r)}>
-                  🗑
-                </button>
+                {onRundeLoeschen && (
+                  <button
+                    type="button"
+                    class="runde-loeschen"
+                    aria-label={`Runde ${r + 1} löschen`}
+                    onClick={() => onRundeLoeschen(r)}
+                  >
+                    🗑
+                  </button>
+                )}
               </td>
             </tr>
           ))}
