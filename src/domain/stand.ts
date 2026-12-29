@@ -40,16 +40,24 @@ export interface Stand {
 }
 
 export function stand(partie: Partie): Stand {
-  const { phasen, gewinnrichtung } = partie.einstellungen
+  const { phasen, gewinnrichtung, nullerRegel } = partie.einstellungen
   const ohneRang = partie.spieler.map((sp) => {
     let gesamt = 0
     let phasenGeschafft = 0
+    // Nullen in Folge über die Runden, an denen der Spieler teilgenommen hat.
+    let nullen = 0
     const zellen: Zelle[] = partie.runden.map((runde) => {
       const eintrag = runde.eintraege[sp.id]
       if (!eintrag) return { art: 'nichtTeilgenommen' }
       gesamt += eintrag.punkte
       if (eintrag.phaseGeschafft) phasenGeschafft++
-      return { art: 'punktwert', punkte: eintrag.punkte, phaseGeschafft: eintrag.phaseGeschafft, verfall: false }
+      nullen = eintrag.punkte === 0 ? nullen + 1 : 0
+      const verfall = nullerRegel !== undefined && nullen === nullerRegel
+      if (verfall) {
+        gesamt = 0
+        nullen = 0
+      }
+      return { art: 'punktwert', punkte: eintrag.punkte, phaseGeschafft: eintrag.phaseGeschafft, verfall }
     })
     const geschaffte = phasen === undefined ? 0 : Math.min(phasenGeschafft, phasen)
     return {

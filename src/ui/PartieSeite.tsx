@@ -138,12 +138,12 @@ function EndeHinweise({ partie, s }: { partie: Partie; s: Stand }) {
 
 function zellText(zelle: Zelle): string {
   if (zelle.art === 'nichtTeilgenommen') return '–'
-  return `${punkteText(zelle.punkte)}${zelle.phaseGeschafft ? ' ✓' : ''}`
+  return `${punkteText(zelle.punkte)}${zelle.verfall ? ' ↺' : ''}${zelle.phaseGeschafft ? ' ✓' : ''}`
 }
 
 function zellBeschreibung(zelle: Zelle): string {
   if (zelle.art === 'nichtTeilgenommen') return 'nicht teilgenommen'
-  return `${punkteText(zelle.punkte)}${zelle.phaseGeschafft ? ', Phase geschafft' : ''}`
+  return `${punkteText(zelle.punkte)}${zelle.verfall ? ', Verfall' : ''}${zelle.phaseGeschafft ? ', Phase geschafft' : ''}`
 }
 
 function phaseVon(s: Stand, id: Id): string | undefined {
@@ -201,7 +201,7 @@ function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
                     ) : (
                       <button
                         type="button"
-                        class="zelle-knopf"
+                        class={zelle.verfall ? 'zelle-knopf verfall' : 'zelle-knopf'}
                         aria-label={`Runde ${r + 1}, ${kuerzel}: ${zellBeschreibung(zelle)}`}
                         onClick={() => onZelle(r, st.spielerId)}
                       >
