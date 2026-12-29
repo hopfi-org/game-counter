@@ -1,5 +1,6 @@
 import type { Partie } from '../domain'
 import type { SeitenProps } from './App'
+import { AppInstallieren } from './AppInstallieren'
 import { datumText } from './format'
 import { pfad } from './navigation'
 
@@ -22,6 +23,7 @@ export function Uebersicht({ zustand }: SeitenProps) {
       <a class="knopf primaer gross" href={pfad({ seite: 'neuePartie' })}>
         Neue Partie
       </a>
+      <AppInstallieren />
       {zustand.partien.length === 0 && (
         <p class="hinweis-text">Punktestände bei Karten- und Würfelspielen erfassen.</p>
       )}

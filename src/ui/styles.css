@@ -518,6 +518,17 @@ fieldset {
   font-size: 0.9rem;
 }
 
+/* Anleitung „App installieren“ */
+
+.anleitung {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
 /* Rundeneingabe */
 
 .eingabe {
