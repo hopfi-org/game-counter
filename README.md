@@ -16,15 +16,18 @@ Installierbare Web-App zum Erfassen von Punkteständen bei Karten- und Würfelsp
 - **Nachzügler** können mitten in der Partie einsteigen.
 - **Verlauf** aller Partien; die offene Partie öffnet sich beim Start direkt.
 - **Datensicherung** als JSON-Datei (Export und Import).
+- **Installierbar** als App auf Handy und Desktop, über den Knopf „App installieren“.
 
 Begriffe wie Spiel, Partie, Runde oder Verfall sind in [GLOSSARY.md](GLOSSARY.md) definiert.
 
 ## Auf dem Handy installieren
 
-Seite im Browser öffnen, dann:
+Seite im Browser öffnen und in der Übersicht auf **„App installieren“** tippen:
 
-- **Android (Chrome):** Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
-- **iPhone (Safari):** Teilen-Symbol → „Zum Home-Bildschirm“.
+- **Android (Chrome, Edge, Samsung Internet):** Der Knopf öffnet den Installationsdialog des Browsers.
+- **iPhone und iPad (Safari):** Der Knopf zeigt eine kurze Anleitung: Teilen-Symbol → „Zum Home-Bildschirm“.
+
+Der Knopf erscheint nur, wenn der Browser die Installation unterstützt und die App noch nicht installiert ist. Fehlt er (z. B. in Firefox), geht es über das Browser-Menü: „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
 
 Nach dem ersten Laden funktioniert die App auch ohne Internet. Updates werden im Hintergrund geladen und gelten ab dem nächsten Start.
 
