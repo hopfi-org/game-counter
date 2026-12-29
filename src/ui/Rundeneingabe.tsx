@@ -5,20 +5,27 @@ import type { Wert } from './Ziffernblock'
 
 interface Props {
   spieler: readonly Spieler[]
+  /** Spiel mit Phasen: pro Spieler „Phase geschafft“ abfragen. */
+  mitPhasen: boolean
   onSpeichern: (eingaben: Record<Id, EintragEingabe>) => void
   onAbbrechen: () => void
 }
 
 /** Fragt die Spieler der Reihe nach ab; gespeichert wird erst am Ende. */
-export function Rundeneingabe({ spieler, onSpeichern, onAbbrechen }: Props) {
+export function Rundeneingabe({ spieler, mitPhasen, onSpeichern, onAbbrechen }: Props) {
   const [index, setIndex] = useState(0)
   const [werte, setWerte] = useState<Record<Id, Wert>>({})
+  const [phasen, setPhasen] = useState<Record<Id, boolean>>({})
   const aktuell = spieler[index]
   const wert = werte[aktuell.id] ?? LEER
   const letzter = index === spieler.length - 1
 
   const speichern = () =>
-    onSpeichern(Object.fromEntries(spieler.map((s) => [s.id, { punkte: zahl(werte[s.id] ?? LEER) }])))
+    onSpeichern(
+      Object.fromEntries(
+        spieler.map((s) => [s.id, { punkte: zahl(werte[s.id] ?? LEER), phaseGeschafft: mitPhasen && !!phasen[s.id] }]),
+      ),
+    )
   const weiter = () => (letzter ? speichern() : setIndex(index + 1))
 
   return (
@@ -33,6 +40,16 @@ export function Rundeneingabe({ spieler, onSpeichern, onAbbrechen }: Props) {
       <output class={`eingabe-wert${wert.ziffern ? '' : ' leer'}`} aria-label="Punktwert">
         {anzeige(wert)}
       </output>
+      {mitPhasen && (
+        <label class="eingabe-phase">
+          <input
+            type="checkbox"
+            checked={!!phasen[aktuell.id]}
+            onChange={(e) => setPhasen({ ...phasen, [aktuell.id]: e.currentTarget.checked })}
+          />
+          Phase geschafft
+        </label>
+      )}
       <Ziffernblock wert={wert} onChange={(w) => setWerte({ ...werte, [aktuell.id]: w })} onEnter={weiter} />
       <div class="eingabe-aktionen">
         <button type="button" class="knopf" onClick={onAbbrechen}>

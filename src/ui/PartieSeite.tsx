@@ -25,6 +25,7 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
   }
 
   const s = stand(partie)
+  const mitPhasen = partie.einstellungen.phasen !== undefined
   const aendere = (aenderung: (p: Partie) => Partie) => setZustand(aenderePartie(zustand, partie.id, aenderung))
 
   return (
@@ -72,6 +73,7 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
       {eingabeOffen && (
         <Rundeneingabe
           spieler={partie.spieler}
+          mitPhasen={mitPhasen}
           onAbbrechen={() => setEingabeOffen(false)}
           onSpeichern={(eingaben) => {
             aendere((p) => fuegeRundeHinzu(p, eingaben))
@@ -95,6 +97,7 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
           spieler={partie.spieler.find((sp) => sp.id === korrektur.spielerId)!}
           runde={korrektur.runde}
           eintrag={partie.runden[korrektur.runde].eintraege[korrektur.spielerId]}
+          mitPhasen={mitPhasen}
           onAbbrechen={() => setKorrektur(undefined)}
           onSpeichern={(eintrag) => {
             aendere((p) => korrigiereEintrag(p, korrektur.runde, korrektur.spielerId, eintrag))
@@ -126,7 +129,17 @@ function EndeHinweise({ partie, s }: { partie: Partie; s: Stand }) {
 
 function zellText(zelle: Zelle): string {
   if (zelle.art === 'nichtTeilgenommen') return '–'
-  return punkteText(zelle.punkte)
+  return `${punkteText(zelle.punkte)}${zelle.phaseGeschafft ? ' ✓' : ''}`
+}
+
+function zellBeschreibung(zelle: Zelle): string {
+  if (zelle.art === 'nichtTeilgenommen') return 'nicht teilgenommen'
+  return `${punkteText(zelle.punkte)}${zelle.phaseGeschafft ? ', Phase geschafft' : ''}`
+}
+
+function phaseVon(s: Stand, id: Id): string | undefined {
+  const p = s.spieler.find((sp) => sp.spielerId === id)?.phase
+  return p === undefined ? undefined : String(p)
 }
 
 function Fuehrt() {
@@ -152,7 +165,7 @@ function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
             </th>
             {partie.spieler.map((sp) => (
               <th scope="col" key={sp.id} class={fuehrt(sp.id) ? 'fuehrend' : undefined}>
-                <Kuerzel spieler={sp} />
+                <Kuerzel spieler={sp} zusatz={phaseVon(s, sp.id)} />
                 {fuehrt(sp.id) && <Fuehrt />}
               </th>
             ))}
@@ -180,7 +193,7 @@ function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
                       <button
                         type="button"
                         class="zelle-knopf"
-                        aria-label={`Runde ${r + 1}, ${kuerzel}: ${zellText(zelle)}`}
+                        aria-label={`Runde ${r + 1}, ${kuerzel}: ${zellBeschreibung(zelle)}`}
                         onClick={() => onZelle(r, st.spielerId)}
                       >
                         {zellText(zelle)}
@@ -226,7 +239,7 @@ function Summe({ partie, s }: { partie: Partie; s: Stand }) {
           <li key={id} class={fuehrt ? 'fuehrend' : undefined}>
             <span class="rang">{st.rang}.</span>
             <span class="name">
-              <Kuerzel spieler={sp} />
+              <Kuerzel spieler={sp} zusatz={phaseVon(s, id)} />
               {fuehrt && <Fuehrt />}
             </span>
             <span class="punkte">{punkteText(st.gesamt)}</span>
