@@ -123,6 +123,10 @@ h2 {
   flex-basis: 100%;
 }
 
+.ende-hinweis p {
+  margin: 0;
+}
+
 .ende-hinweis {
   margin: 0;
   padding: 0.75rem 1rem;

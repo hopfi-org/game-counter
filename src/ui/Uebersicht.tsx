@@ -9,6 +9,9 @@ export function Uebersicht({ zustand }: SeitenProps) {
     <main class="seite">
       <header class="kopf">
         <h1>{APP_NAME}</h1>
+        <nav aria-label="Hauptmenü">
+          <a href={pfad({ seite: 'spiele' })}>Spiele</a>
+        </nav>
       </header>
       <a class="knopf primaer gross" href={pfad({ seite: 'neuePartie' })}>
         Neue Partie

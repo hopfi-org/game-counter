@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fuegeRundeHinzu, legePartieAn, leererZustand, legeSpielAn, stand } from './index'
 import type { Einstellungen, Partie } from './index'
+import { mitRunden, testPartie } from './testhilfe'
 
 const freiesSpiel: Einstellungen = { gewinnrichtung: 'viel' }
 
@@ -101,5 +102,32 @@ describe('Rang und Führende', () => {
     const partie = gespielt({ gewinnrichtung: 'viel' }, [[10, 30, 20]])
     const [a, b, c] = partie.spieler.map((s) => s.id)
     expect(stand(partie).rangfolge).toEqual([b, c, a])
+  })
+})
+
+describe('Ende-Hinweis bei Zielpunktzahl', () => {
+  it('gibt keinen Hinweis, solange niemand das Ziel erreicht', () => {
+    const partie = mitRunden(testPartie(['A', 'B'], { gewinnrichtung: 'viel', zielpunktzahl: 200 }), [[150, 199]])
+    expect(stand(partie).endeHinweise).toEqual([])
+  })
+
+  it('meldet, wer das Ziel erreicht oder überschreitet', () => {
+    const partie = mitRunden(testPartie(['A', 'B', 'C'], { gewinnrichtung: 'viel', zielpunktzahl: 200 }), [
+      [150, 120, 10],
+      [50, 100, 10],
+    ])
+    expect(stand(partie).endeHinweise).toEqual([
+      { grund: 'zielpunktzahl', spielerIds: [partie.spieler[0].id, partie.spieler[1].id] },
+    ])
+  })
+
+  it('meldet das Erreichen des Ziels auch bei „Wenig gewinnt“', () => {
+    const partie = mitRunden(testPartie(['A', 'B'], { gewinnrichtung: 'wenig', zielpunktzahl: 100 }), [[100, 20]])
+    expect(stand(partie).endeHinweise).toEqual([{ grund: 'zielpunktzahl', spielerIds: [partie.spieler[0].id] }])
+  })
+
+  it('gibt ohne Zielpunktzahl nie einen Hinweis', () => {
+    const partie = mitRunden(testPartie(['A']), [[100000]])
+    expect(stand(partie).endeHinweise).toEqual([])
   })
 })

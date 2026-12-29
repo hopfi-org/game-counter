@@ -1,6 +1,7 @@
+import { pruefeEinstellungen } from './einstellungen'
 import { neueId } from './id'
 import { pruefeSpieler } from './kuerzel'
-import type { Ansicht, Eintrag, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
+import type { Ansicht, Einstellungen, Eintrag, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
 import { DomaenenFehler } from './typen'
 
 export function neuePartie(spiel: Spiel, spieler: readonly SpielerEingabe[], jetzt: Date): Partie {
@@ -61,4 +62,9 @@ export function korrigiereEintrag(
 export function loescheRunde(partie: Partie, rundenIndex: number): Partie {
   pruefeRunde(partie, rundenIndex)
   return { ...partie, runden: partie.runden.filter((_, i) => i !== rundenIndex) }
+}
+
+/** Ändert die Einstellungen dieser Partie (z. B. Hausregeln); das Spiel bleibt unverändert. */
+export function aendereEinstellungen(partie: Partie, einstellungen: Einstellungen): Partie {
+  return { ...partie, einstellungen: pruefeEinstellungen(einstellungen) }
 }

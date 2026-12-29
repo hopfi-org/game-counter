@@ -4,6 +4,7 @@ import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, tippe } from '
 test('schlägt Kürzel vor und verhindert doppelte Kürzel', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: 'Neue Partie' }).click()
+  await page.getByLabel('Spiel', { exact: true }).selectOption({ label: 'Freies Spiel' })
   const formular = page.getByRole('group', { name: 'Spieler' })
   await formular.getByLabel('Name von Spieler 1').fill('Helmut')
   await expect(formular.getByLabel('Kürzel von Spieler 1')).toHaveValue('HE')

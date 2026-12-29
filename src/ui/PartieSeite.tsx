@@ -4,6 +4,7 @@ import type { Id, Partie, Stand, Zelle } from '../domain'
 import type { SeitenProps } from './App'
 import { punkteText } from './format'
 import { Korrektur } from './Korrektur'
+import { PartieEinstellungen } from './PartieEinstellungen'
 import { Kuerzel } from './Kuerzel'
 import { pfad } from './navigation'
 import { Rundeneingabe } from './Rundeneingabe'
@@ -11,6 +12,7 @@ import { Rundeneingabe } from './Rundeneingabe'
 export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { partieId: string }) {
   const partie = zustand.partien.find((p) => p.id === partieId)
   const [eingabeOffen, setEingabeOffen] = useState(false)
+  const [einstellungenOffen, setEinstellungenOffen] = useState(false)
   const [korrektur, setKorrektur] = useState<{ runde: number; spielerId: Id }>()
 
   if (!partie) {
@@ -33,6 +35,8 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         </a>
         <h1>{partie.spielName}</h1>
       </header>
+
+      <EndeHinweise partie={partie} s={s} />
 
       <div class="umschalter" role="group" aria-label="Ansicht">
         {(['liste', 'summe'] as const).map((a) => (
@@ -60,6 +64,9 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         <button type="button" class="knopf primaer gross" onClick={() => setEingabeOffen(true)}>
           Neue Runde
         </button>
+        <button type="button" class="knopf" onClick={() => setEinstellungenOffen(true)}>
+          Einstellungen
+        </button>
       </div>
 
       {eingabeOffen && (
@@ -72,6 +79,17 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
           }}
         />
       )}
+      {einstellungenOffen && (
+        <PartieEinstellungen
+          partie={partie}
+          onAbbrechen={() => setEinstellungenOffen(false)}
+          onSpeichern={(neu) => {
+            aendere(() => neu)
+            setEinstellungenOffen(false)
+          }}
+        />
+      )}
+
       {korrektur && (
         <Korrektur
           spieler={partie.spieler.find((sp) => sp.id === korrektur.spielerId)!}
@@ -85,6 +103,24 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         />
       )}
     </main>
+  )
+}
+
+function EndeHinweise({ partie, s }: { partie: Partie; s: Stand }) {
+  if (s.endeHinweise.length === 0) return null
+  const kuerzel = (ids: readonly Id[]) =>
+    ids.map((id) => partie.spieler.find((sp) => sp.id === id)?.kuerzel).join(', ')
+  return (
+    <div role="status" class="ende-hinweis">
+      {s.endeHinweise.map((h) => (
+        <p key={h.grund}>
+          {h.grund === 'zielpunktzahl'
+            ? `Zielpunktzahl ${punkteText(partie.einstellungen.zielpunktzahl ?? 0)} erreicht: ${kuerzel(h.spielerIds)}.`
+            : `Letzte Phase geschafft: ${kuerzel(h.spielerIds)}.`}
+        </p>
+      ))}
+      <p>Die Partie kann beendet werden.</p>
+    </div>
   )
 }
 

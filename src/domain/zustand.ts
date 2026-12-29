@@ -1,3 +1,4 @@
+import { pruefeEinstellungen } from './einstellungen'
 import { neueId } from './id'
 import { neuePartie } from './partie'
 import type { Einstellungen, Id, Partie, SpielerEingabe, Zustand } from './typen'
@@ -7,9 +8,16 @@ export function leererZustand(): Zustand {
   return { spiele: [], partien: [] }
 }
 
-/** Zustand beim allerersten Start. */
+const MITGELIEFERTE_SPIELE: readonly { name: string; einstellungen: Einstellungen }[] = [
+  { name: 'Phase 10', einstellungen: { gewinnrichtung: 'wenig', phasen: 10 } },
+  { name: 'Flip 7', einstellungen: { gewinnrichtung: 'viel', zielpunktzahl: 200 } },
+  { name: 'Würfeln', einstellungen: { gewinnrichtung: 'viel', zielpunktzahl: 10000, nullerRegel: 3 } },
+  { name: 'Freies Spiel', einstellungen: { gewinnrichtung: 'viel' } },
+]
+
+/** Zustand beim allerersten Start: nur die mitgelieferten Spiele. */
 export function neuerZustand(): Zustand {
-  return legeSpielAn(leererZustand(), { name: 'Freies Spiel', einstellungen: { gewinnrichtung: 'viel' } })
+  return MITGELIEFERTE_SPIELE.reduce(legeSpielAn, leererZustand())
 }
 
 /** Wendet eine Änderung auf die Partie mit der Id an. */
@@ -17,11 +25,29 @@ export function aenderePartie(zustand: Zustand, partieId: Id, aenderung: (p: Par
   return { ...zustand, partien: zustand.partien.map((p) => (p.id === partieId ? aenderung(p) : p)) }
 }
 
-export function legeSpielAn(
-  zustand: Zustand,
-  spiel: { name: string; einstellungen: Einstellungen },
-): Zustand {
-  return { ...zustand, spiele: [...zustand.spiele, { id: neueId(), ...spiel }] }
+export interface SpielEingabe {
+  readonly name: string
+  readonly einstellungen: Einstellungen
+}
+
+function geprueft(spiel: SpielEingabe): SpielEingabe {
+  const name = spiel.name.trim()
+  if (!name) throw new DomaenenFehler('Bitte einen Namen für das Spiel eingeben.')
+  return { name, einstellungen: pruefeEinstellungen(spiel.einstellungen) }
+}
+
+export function legeSpielAn(zustand: Zustand, spiel: SpielEingabe): Zustand {
+  return { ...zustand, spiele: [...zustand.spiele, { id: neueId(), ...geprueft(spiel) }] }
+}
+
+/** Ändert ein Spiel; bestehende Partien behalten ihre Kopie der Einstellungen. */
+export function aendereSpiel(zustand: Zustand, spielId: Id, spiel: SpielEingabe): Zustand {
+  const neu = geprueft(spiel)
+  return { ...zustand, spiele: zustand.spiele.map((s) => (s.id === spielId ? { id: s.id, ...neu } : s)) }
+}
+
+export function loescheSpiel(zustand: Zustand, spielId: Id): Zustand {
+  return { ...zustand, spiele: zustand.spiele.filter((s) => s.id !== spielId) }
 }
 
 export function legePartieAn(

@@ -4,6 +4,7 @@ import { ladeZustand, speichereZustand } from '../speicher'
 import { useRoute } from './navigation'
 import { NeuePartie } from './NeuePartie'
 import { PartieSeite } from './PartieSeite'
+import { SpielBearbeiten, Spiele } from './Spiele'
 import { Uebersicht } from './Uebersicht'
 
 export interface SeitenProps {
@@ -28,6 +29,11 @@ export function App() {
       return <NeuePartie {...props} />
     case 'partie':
       return <PartieSeite {...props} partieId={route.id} />
+    case 'spiele':
+      return <Spiele {...props} />
+    case 'spiel':
+      // key: frisches Formular je Spiel
+      return <SpielBearbeiten key={route.id ?? 'neu'} {...props} spielId={route.id} />
     default:
       return <Uebersicht {...props} />
   }

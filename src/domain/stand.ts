@@ -19,6 +19,11 @@ export interface SpielerStand {
   readonly zellen: readonly Zelle[]
 }
 
+export interface EndeHinweis {
+  readonly grund: 'zielpunktzahl' | 'letztePhase'
+  readonly spielerIds: readonly Id[]
+}
+
 export interface Stand {
   /** In der Reihenfolge der Spieler der Partie. */
   readonly spieler: readonly SpielerStand[]
@@ -26,6 +31,8 @@ export interface Stand {
   readonly rangfolge: readonly Id[]
   /** Spieler auf Rang 1; leer, solange keine Runde gespielt ist. */
   readonly fuehrende: readonly Id[]
+  /** Gründe, die Partie zu beenden; die Partie läuft trotzdem weiter. */
+  readonly endeHinweise: readonly EndeHinweis[]
 }
 
 export function stand(partie: Partie): Stand {
@@ -49,5 +56,11 @@ export function stand(partie: Partie): Stand {
   }))
   const rangfolge = [...spieler].sort((a, b) => a.rang - b.rang).map((sp) => sp.spielerId)
   const fuehrende = partie.runden.length === 0 ? [] : spieler.filter((sp) => sp.rang === 1).map((sp) => sp.spielerId)
-  return { spieler, rangfolge, fuehrende }
+  const endeHinweise: EndeHinweis[] = []
+  const ziel = partie.einstellungen.zielpunktzahl
+  if (ziel !== undefined) {
+    const amZiel = spieler.filter((sp) => sp.gesamt >= ziel).map((sp) => sp.spielerId)
+    if (amZiel.length > 0) endeHinweise.push({ grund: 'zielpunktzahl', spielerIds: amZiel })
+  }
+  return { spieler, rangfolge, fuehrende, endeHinweise }
 }
