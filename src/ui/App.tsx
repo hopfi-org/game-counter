@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks'
 import type { Zustand } from '../domain'
 import { ladeZustand, speichereZustand } from '../speicher'
 import { useRoute } from './navigation'
+import { Datensicherung } from './Datensicherung'
 import { NeuePartie } from './NeuePartie'
 import { PartieSeite } from './PartieSeite'
 import { SpielBearbeiten, Spiele } from './Spiele'
@@ -34,6 +35,8 @@ export function App() {
     case 'spiel':
       // key: frisches Formular je Spiel
       return <SpielBearbeiten key={route.id ?? 'neu'} {...props} spielId={route.id} />
+    case 'einstellungen':
+      return <Datensicherung {...props} />
     default:
       return <Uebersicht {...props} />
   }

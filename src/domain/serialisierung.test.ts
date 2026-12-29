@@ -63,6 +63,9 @@ describe('Export und Import', () => {
     ['einen unbekannten Status', (d: any) => (d.partien[0].status = 'pausiert')],
     ['eine Partie ohne Liste der Runden', (d: any) => delete d.partien[0].runden],
     ['eine Phasenanzahl von 0', (d: any) => (d.spiele[1].einstellungen.phasen = 0)],
+    ['doppelte Spiel-Ids', (d: any) => (d.spiele[1].id = d.spiele[0].id)],
+    ['doppelte Partie-Ids', (d: any) => d.partien.push(d.partien[0])],
+    ['eine Partie ohne Spieler', (d: any) => ((d.partien[0].spieler = []), (d.partien[0].runden = []))],
   ])('lehnt %s ab', (_, verderbe) => {
     const dokument = JSON.parse(exportiere(beispielZustand()))
     verderbe(dokument)

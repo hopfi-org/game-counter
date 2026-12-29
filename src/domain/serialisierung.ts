@@ -28,13 +28,11 @@ export function importiere(text: string): ImportErgebnis {
     }
   }
   try {
-    return {
-      ok: true,
-      zustand: {
-        spiele: liste(dokument.spiele, 'Spiele').map(spiel),
-        partien: liste(dokument.partien, 'Partien').map(partie),
-      },
-    }
+    const spiele = liste(dokument.spiele, 'Spiele').map(spiel)
+    const partien = liste(dokument.partien, 'Partien').map(partie)
+    eindeutig(spiele.map((s) => s.id), 'Doppelte Spiel-Ids.')
+    eindeutig(partien.map((p) => p.id), 'Doppelte Partie-Ids.')
+    return { ok: true, zustand: { spiele, partien } }
   } catch (e) {
     if (e instanceof UngueltigFehler) return { ok: false, fehler: `Die Sicherung ist beschädigt: ${e.message}` }
     throw e
@@ -45,6 +43,10 @@ class UngueltigFehler extends Error {}
 
 function ungueltig(was: string): never {
   throw new UngueltigFehler(was)
+}
+
+function eindeutig(ids: readonly string[], meldung: string): void {
+  if (new Set(ids).size !== ids.length) ungueltig(meldung)
 }
 
 function istObjekt(wert: unknown): wert is Record<string, unknown> {
@@ -122,8 +124,9 @@ function partie(wert: unknown): Partie {
   sp.forEach((s, i) => {
     if (kuerzelFehler(s.kuerzel, sp.slice(0, i).map((v) => v.kuerzel))) ungueltig('Doppelte Kürzel in einer Partie.')
   })
+  if (sp.length === 0) ungueltig('Eine Partie hat keine Spieler.')
+  eindeutig(sp.map((s) => s.id), 'Doppelte Spieler-Ids in einer Partie.')
   const ids = new Set(sp.map((s) => s.id))
-  if (ids.size !== sp.length) ungueltig('Doppelte Spieler-Ids in einer Partie.')
   if (o.status !== 'offen' && o.status !== 'beendet') ungueltig('Unbekannter Status einer Partie.')
   if (o.ansicht !== 'liste' && o.ansicht !== 'summe') ungueltig('Unbekannte Ansicht einer Partie.')
   return {
