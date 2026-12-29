@@ -1,0 +1,38 @@
+{
+  "name": "game-counter",
+  "version": "1.0.0",
+  "description": "Installierbare PWA zum Erfassen von Punkteständen",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hopfi-org/game-counter.git"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/hopfi-org/game-counter/issues"
+  },
+  "homepage": "https://github.com/hopfi-org/game-counter#readme",
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  },
+  "private": true
+}
