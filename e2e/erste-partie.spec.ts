@@ -18,7 +18,7 @@ test('schlägt Kürzel vor und verhindert doppelte Kürzel', async ({ page }) =>
   await formular.getByLabel('Kürzel von Spieler 2').fill('HG')
   await page.getByRole('button', { name: 'Partie starten' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Freies Spiel' })).toBeVisible()
-  await expect(liste(page).getByRole('columnheader')).toHaveText(['Runde#', 'HE', 'HG'])
+  await expect(liste(page).getByRole('columnheader')).toHaveText(['Runde#', 'HE', 'HG', 'Aktionen'])
 })
 
 test('erfasst Runden mit Ziffernblock und summiert sie', async ({ page }) => {

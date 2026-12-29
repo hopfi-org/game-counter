@@ -1,6 +1,6 @@
 import { neueId } from './id'
 import { pruefeSpieler } from './kuerzel'
-import type { Ansicht, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
+import type { Ansicht, Eintrag, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
 import { DomaenenFehler } from './typen'
 
 export function neuePartie(spiel: Spiel, spieler: readonly SpielerEingabe[], jetzt: Date): Partie {
@@ -35,4 +35,30 @@ export function fuegeRundeHinzu(
 
 export function setzeAnsicht(partie: Partie, ansicht: Ansicht): Partie {
   return { ...partie, ansicht }
+}
+
+function pruefeRunde(partie: Partie, rundenIndex: number): void {
+  if (!Number.isInteger(rundenIndex) || rundenIndex < 0 || rundenIndex >= partie.runden.length) {
+    throw new DomaenenFehler('Diese Runde gibt es nicht.')
+  }
+}
+
+/** Korrigiert Punktwert und/oder „Phase geschafft“ eines Spielers in einer vergangenen Runde. */
+export function korrigiereEintrag(
+  partie: Partie,
+  rundenIndex: number,
+  spielerId: Id,
+  aenderung: Partial<Eintrag>,
+): Partie {
+  pruefeRunde(partie, rundenIndex)
+  const runde = partie.runden[rundenIndex]
+  const alt = runde.eintraege[spielerId]
+  if (!alt) throw new DomaenenFehler('In dieser Runde hat der Spieler nicht teilgenommen.')
+  const neu = { ...runde, eintraege: { ...runde.eintraege, [spielerId]: { ...alt, ...aenderung } } }
+  return { ...partie, runden: partie.runden.map((r, i) => (i === rundenIndex ? neu : r)) }
+}
+
+export function loescheRunde(partie: Partie, rundenIndex: number): Partie {
+  pruefeRunde(partie, rundenIndex)
+  return { ...partie, runden: partie.runden.filter((_, i) => i !== rundenIndex) }
 }

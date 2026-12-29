@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks'
-import { aenderePartie, fuegeRundeHinzu, setzeAnsicht, stand } from '../domain'
-import type { Partie, Stand, Zelle } from '../domain'
+import { aenderePartie, fuegeRundeHinzu, korrigiereEintrag, loescheRunde, setzeAnsicht, stand } from '../domain'
+import type { Id, Partie, Stand, Zelle } from '../domain'
 import type { SeitenProps } from './App'
 import { punkteText } from './format'
+import { Korrektur } from './Korrektur'
 import { Kuerzel } from './Kuerzel'
 import { pfad } from './navigation'
 import { Rundeneingabe } from './Rundeneingabe'
@@ -10,6 +11,7 @@ import { Rundeneingabe } from './Rundeneingabe'
 export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { partieId: string }) {
   const partie = zustand.partien.find((p) => p.id === partieId)
   const [eingabeOffen, setEingabeOffen] = useState(false)
+  const [korrektur, setKorrektur] = useState<{ runde: number; spielerId: Id }>()
 
   if (!partie) {
     return (
@@ -45,7 +47,14 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
         ))}
       </div>
 
-      {partie.ansicht === 'liste' ? <Liste partie={partie} s={s} /> : <Summe partie={partie} s={s} />}
+      {partie.ansicht === 'liste' ? <Liste
+          partie={partie}
+          s={s}
+          onZelle={(runde, spielerId) => setKorrektur({ runde, spielerId })}
+          onRundeLoeschen={(runde) => {
+            if (confirm(`Runde ${runde + 1} wirklich löschen?`)) aendere((p) => loescheRunde(p, runde))
+          }}
+        /> : <Summe partie={partie} s={s} />}
 
       <div class="aktionen">
         <button type="button" class="knopf primaer gross" onClick={() => setEingabeOffen(true)}>
@@ -63,6 +72,18 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
           }}
         />
       )}
+      {korrektur && (
+        <Korrektur
+          spieler={partie.spieler.find((sp) => sp.id === korrektur.spielerId)!}
+          runde={korrektur.runde}
+          eintrag={partie.runden[korrektur.runde].eintraege[korrektur.spielerId]}
+          onAbbrechen={() => setKorrektur(undefined)}
+          onSpeichern={(eintrag) => {
+            aendere((p) => korrigiereEintrag(p, korrektur.runde, korrektur.spielerId, eintrag))
+            setKorrektur(undefined)
+          }}
+        />
+      )}
     </main>
   )
 }
@@ -76,7 +97,14 @@ function Fuehrt() {
   return <span class="unsichtbar"> (führt)</span>
 }
 
-function Liste({ partie, s }: { partie: Partie; s: Stand }) {
+interface ListeProps {
+  partie: Partie
+  s: Stand
+  onZelle: (runde: number, spielerId: Id) => void
+  onRundeLoeschen: (runde: number) => void
+}
+
+function Liste({ partie, s, onZelle, onRundeLoeschen }: ListeProps) {
   const fuehrt = (id: string) => s.fuehrende.includes(id)
   return (
     <div class="tabelle-rahmen">
@@ -92,6 +120,9 @@ function Liste({ partie, s }: { partie: Partie; s: Stand }) {
                 {fuehrt(sp.id) && <Fuehrt />}
               </th>
             ))}
+            <th scope="col">
+              <span class="unsichtbar">Aktionen</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -100,9 +131,33 @@ function Liste({ partie, s }: { partie: Partie; s: Stand }) {
               <th scope="row" class="rundennr">
                 {r + 1}
               </th>
-              {s.spieler.map((st) => (
-                <td key={st.spielerId}>{zellText(st.zellen[r])}</td>
-              ))}
+              {s.spieler.map((st, i) => {
+                const zelle = st.zellen[r]
+                const kuerzel = partie.spieler[i].kuerzel
+                return (
+                  <td key={st.spielerId}>
+                    {zelle.art === 'nichtTeilgenommen' ? (
+                      <span class="nicht-teilgenommen" aria-label={`Runde ${r + 1}, ${kuerzel}: nicht teilgenommen`}>
+                        {zellText(zelle)}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        class="zelle-knopf"
+                        aria-label={`Runde ${r + 1}, ${kuerzel}: ${zellText(zelle)}`}
+                        onClick={() => onZelle(r, st.spielerId)}
+                      >
+                        {zellText(zelle)}
+                      </button>
+                    )}
+                  </td>
+                )
+              })}
+              <td>
+                <button type="button" class="runde-loeschen" aria-label={`Runde ${r + 1} löschen`} onClick={() => onRundeLoeschen(r)}>
+                  🗑
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -116,6 +171,7 @@ function Liste({ partie, s }: { partie: Partie; s: Stand }) {
                 {punkteText(st.gesamt)}
               </td>
             ))}
+            <td />
           </tr>
         </tfoot>
       </table>

@@ -51,15 +51,15 @@ export function liste(page: Page) {
   return page.getByRole('table', { name: 'Runden' })
 }
 
-/** Inhalt der Summenzeile (ohne die Beschriftung). */
+/** Inhalt der Summenzeile (ohne Beschriftung und Aktionsspalte). */
 export async function summen(page: Page) {
-  return (await liste(page).locator('tfoot tr td').allInnerTexts()).map((t) => t.trim())
+  return (await liste(page).locator('tfoot tr td:not(:last-child)').allInnerTexts()).map((t) => t.trim())
 }
 
 /** Zellen einer Runde (1-basiert), ohne Rundennummer. */
 export async function rundenZellen(page: Page, runde: number) {
   const zeile = liste(page).locator('tbody tr').nth(runde - 1)
-  return (await zeile.locator('td').allInnerTexts()).map((t) => t.trim())
+  return (await zeile.locator('td:not(:last-child)').allInnerTexts()).map((t) => t.trim())
 }
 
 /** Zeilen der Summenansicht als „Rang Kürzel Punkte“, z. B. „1. AN 40“. */
