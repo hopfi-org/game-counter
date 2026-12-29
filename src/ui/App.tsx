@@ -1,10 +1,34 @@
-import { APP_NAME } from '../domain/app'
+import { useState } from 'preact/hooks'
+import type { Zustand } from '../domain'
+import { ladeZustand, speichereZustand } from '../speicher'
+import { useRoute } from './navigation'
+import { NeuePartie } from './NeuePartie'
+import { PartieSeite } from './PartieSeite'
+import { Uebersicht } from './Uebersicht'
+
+export interface SeitenProps {
+  zustand: Zustand
+  setZustand: (zustand: Zustand) => void
+}
 
 export function App() {
-  return (
-    <main class="startseite">
-      <h1>{APP_NAME}</h1>
-      <p>Punktestände bei Karten- und Würfelspielen erfassen.</p>
-    </main>
-  )
+  const [zustand, setzeAnzeige] = useState(ladeZustand)
+  const route = useRoute()
+
+  // Sofort speichern, nicht erst im Effekt: ein Neuladen direkt nach einer
+  // Eingabe darf nichts verlieren.
+  const setZustand = (neu: Zustand) => {
+    speichereZustand(neu)
+    setzeAnzeige(neu)
+  }
+
+  const props = { zustand, setZustand }
+  switch (route.seite) {
+    case 'neuePartie':
+      return <NeuePartie {...props} />
+    case 'partie':
+      return <PartieSeite {...props} partieId={route.id} />
+    default:
+      return <Uebersicht {...props} />
+  }
 }
