@@ -1,6 +1,6 @@
 import { neueId } from './id'
 import { pruefeSpieler } from './kuerzel'
-import type { EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
+import type { Ansicht, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
 import { DomaenenFehler } from './typen'
 
 export function neuePartie(spiel: Spiel, spieler: readonly SpielerEingabe[], jetzt: Date): Partie {
@@ -31,4 +31,8 @@ export function fuegeRundeHinzu(
     }),
   )
   return { ...partie, runden: [...partie.runden, { eintraege }] }
+}
+
+export function setzeAnsicht(partie: Partie, ansicht: Ansicht): Partie {
+  return { ...partie, ansicht }
 }

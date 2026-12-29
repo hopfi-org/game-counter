@@ -10,7 +10,7 @@ function partieMit(namen: string[], einstellungen: Einstellungen = freiesSpiel):
   return legePartieAn(
     mitSpiel,
     spiel.id,
-    namen.map((name) => ({ name, kuerzel: name.slice(0, 2).toUpperCase() })),
+    namen.map((name, i) => ({ name, kuerzel: `K${i}` })),
   ).partie
 }
 
@@ -51,5 +51,55 @@ describe('Gesamtstand', () => {
 
   it('beginnt ohne Runden bei 0', () => {
     expect(stand(partieMit(['Helmut'])).spieler.map((s) => s.gesamt)).toEqual([0])
+  })
+})
+
+function gespielt(einstellungen: Einstellungen, punkteProRunde: number[][]): Partie {
+  let partie = partieMit(
+    punkteProRunde[0].map((_, i) => `Spieler${i}`),
+    einstellungen,
+  )
+  for (const runde of punkteProRunde) {
+    partie = fuegeRundeHinzu(
+      partie,
+      Object.fromEntries(partie.spieler.map((s, i) => [s.id, { punkte: runde[i] }])),
+    )
+  }
+  return partie
+}
+
+describe('Rang und Führende', () => {
+  it('reiht bei „Viel gewinnt“ den höchsten Stand nach vorne', () => {
+    const partie = gespielt({ gewinnrichtung: 'viel' }, [[10, 30, 20]])
+    const s = stand(partie)
+    expect(s.spieler.map((sp) => sp.rang)).toEqual([3, 1, 2])
+    expect(s.fuehrende).toEqual([partie.spieler[1].id])
+  })
+
+  it('reiht bei „Wenig gewinnt“ den niedrigsten Stand nach vorne', () => {
+    const partie = gespielt({ gewinnrichtung: 'wenig' }, [[10, 30, -20]])
+    const s = stand(partie)
+    expect(s.spieler.map((sp) => sp.rang)).toEqual([2, 3, 1])
+    expect(s.fuehrende).toEqual([partie.spieler[2].id])
+  })
+
+  it('vergibt bei Gleichstand den gleichen Rang und lässt den nächsten aus', () => {
+    const partie = gespielt({ gewinnrichtung: 'viel' }, [[20, 20, 5, 5]])
+    expect(stand(partie).spieler.map((sp) => sp.rang)).toEqual([1, 1, 3, 3])
+  })
+
+  it('kennt mehrere Führende bei Gleichstand an der Spitze', () => {
+    const partie = gespielt({ gewinnrichtung: 'wenig' }, [[3, 7, 3]])
+    expect(stand(partie).fuehrende).toEqual([partie.spieler[0].id, partie.spieler[2].id])
+  })
+
+  it('hat vor der ersten Runde keine Führenden', () => {
+    expect(stand(partieMit(['Helmut', 'Anna'])).fuehrende).toEqual([])
+  })
+
+  it('liefert die Reihenfolge nach Rang', () => {
+    const partie = gespielt({ gewinnrichtung: 'viel' }, [[10, 30, 20]])
+    const [a, b, c] = partie.spieler.map((s) => s.id)
+    expect(stand(partie).rangfolge).toEqual([b, c, a])
   })
 })

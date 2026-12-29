@@ -61,3 +61,13 @@ export async function rundenZellen(page: Page, runde: number) {
   const zeile = liste(page).locator('tbody tr').nth(runde - 1)
   return (await zeile.locator('td').allInnerTexts()).map((t) => t.trim())
 }
+
+/** Zeilen der Summenansicht als „Rang Kürzel Punkte“, z. B. „1. AN 40“. */
+export async function summenZeilen(page: Page) {
+  const zeilen = page.getByRole('list', { name: 'Stand nach Rang' }).getByRole('listitem')
+  return (await zeilen.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim())
+}
+
+export async function waehleAnsicht(page: Page, ansicht: 'Liste' | 'Summe') {
+  await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: ansicht }).click()
+}
