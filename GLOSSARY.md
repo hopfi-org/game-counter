@@ -26,7 +26,10 @@ _Avoid_: Initialen, Abkürzung
 
 **Punktwert**:
 Die ganze Zahl (auch negativ), die ein Spieler in einer Runde erhält.
-_Avoid_: Score, Augen, Eintrag
+_Avoid_: Score, Augen
+
+**Eintrag**:
+Was für einen Spieler in einer Runde festgehalten wird: sein Punktwert und, bei Spielen mit Phasen, ob er seine Phase geschafft hat.
 
 **Phase**:
 Eine nummerierte Stufe, die ein Spieler in einer Runde schaffen kann; nur in Spielen mit eingeschalteten Phasen.
