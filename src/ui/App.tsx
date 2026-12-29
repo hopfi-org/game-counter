@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks'
+import { offenePartie } from '../domain'
 import type { Zustand } from '../domain'
 import { ladeZustand, speichereZustand } from '../speicher'
-import { useRoute } from './navigation'
+import { navigiere, useRoute } from './navigation'
 import { Datensicherung } from './Datensicherung'
 import { NeuePartie } from './NeuePartie'
 import { PartieSeite } from './PartieSeite'
@@ -14,7 +15,13 @@ export interface SeitenProps {
 }
 
 export function App() {
-  const [zustand, setzeAnzeige] = useState(ladeZustand)
+  const [zustand, setzeAnzeige] = useState(() => {
+    const geladen = ladeZustand()
+    // Frischer Start ohne Ziel in der URL: direkt in die offene Partie.
+    const offen = offenePartie(geladen)
+    if (offen && (location.hash === '' || location.hash === '#')) navigiere({ seite: 'partie', id: offen.id }, true)
+    return geladen
+  })
   const route = useRoute()
 
   // Sofort speichern, nicht erst im Effekt: ein Neuladen direkt nach einer

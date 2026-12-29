@@ -11,6 +11,7 @@ import {
   loeschePartie,
   loescheRunde,
   neuerZustand,
+  offenePartie,
   schlageSpielerVor,
   setzeAnsicht,
 } from './index'
@@ -93,5 +94,29 @@ describe('Partie löschen', () => {
     z = mitPartie(z, 'Würfeln', kurt)
     const [erste, zweite] = z.partien
     expect(loeschePartie(z, erste.id).partien).toEqual([zweite])
+  })
+})
+
+describe('Aktuell offene Partie', () => {
+  it('gibt es ohne Partien nicht', () => {
+    expect(offenePartie(neuerZustand())).toBeUndefined()
+  })
+
+  it('ist die zuletzt angelegte offene Partie', () => {
+    let z = neuerZustand()
+    z = mitPartie(z, 'Flip 7', helmutAnna)
+    z = mitPartie(z, 'Würfeln', kurt)
+    expect(offenePartie(z)?.spielName).toBe('Würfeln')
+  })
+
+  it('übergeht beendete Partien', () => {
+    let z = neuerZustand()
+    z = mitPartie(z, 'Flip 7', helmutAnna)
+    z = mitPartie(z, 'Würfeln', kurt)
+    const wuerfeln = z.partien[1]
+    z = { ...z, partien: [z.partien[0], beendePartie(wuerfeln)] }
+    expect(offenePartie(z)?.spielName).toBe('Flip 7')
+    z = { ...z, partien: [beendePartie(z.partien[0]), z.partien[1]] }
+    expect(offenePartie(z)).toBeUndefined()
   })
 })

@@ -14,7 +14,7 @@ test('listet offene und beendete Partien; beendete sind schreibgeschützt', asyn
   expect(await summenZeilen(page)).toEqual(['1. AN (führt) 50', '2. HE 30'])
 
   await legePartieAn(page, 'Würfeln', ['Kurt'])
-  await page.goto('./')
+  await page.goto('./#/')
   const offene = page.getByRole('list', { name: 'Offene Partien' }).getByRole('listitem')
   const beendete = page.getByRole('list', { name: 'Beendete Partien' }).getByRole('listitem')
   await expect(offene).toHaveCount(1)
@@ -41,7 +41,7 @@ test('schlägt die Spieler der letzten Partie desselben Spiels vor', async ({ pa
   await legePartieAn(page, 'Flip 7', ['Helmut', 'Anna', 'Kurt'])
   await legePartieAn(page, 'Würfeln', ['Zoe'])
 
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Neue Partie' }).click()
   await page.getByLabel('Spiel', { exact: true }).selectOption({ label: 'Flip 7' })
   const formular = page.getByRole('group', { name: 'Spieler' })

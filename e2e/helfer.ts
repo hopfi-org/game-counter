@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 /** Legt über „Neue Partie“ eine Partie des Spiels mit den Spielern an. */
 export async function legePartieAn(page: Page, spiel: string, namen: string[]) {
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Neue Partie' }).click()
   await page.getByLabel('Spiel', { exact: true }).selectOption({ label: spiel })
   await setzeSpieler(page, namen)

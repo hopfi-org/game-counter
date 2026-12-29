@@ -7,7 +7,7 @@ test('stellt den Stand aus einer exportierten Datei wieder her', async ({ page }
   await erfasseRunde(page, [30, -5])
   const partieUrl = page.url()
 
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Datensicherung' }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportieren' }).click()
@@ -36,7 +36,7 @@ test('stellt den Stand aus einer exportierten Datei wieder her', async ({ page }
 
 test('lehnt eine ungültige Datei ab und lässt die Daten unverändert', async ({ page }) => {
   await legePartieAn(page, 'Flip 7', ['Helmut'])
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Datensicherung' }).click()
   await page.getByLabel('Sicherung importieren').setInputFiles({
     name: 'kaputt.json',
@@ -45,6 +45,6 @@ test('lehnt eine ungültige Datei ab und lässt die Daten unverändert', async (
   })
   await expect(page.getByRole('alert')).toContainText('keine Game-Counter-Sicherung')
 
-  await page.goto('./')
+  await page.goto('./#/')
   await expect(page.getByRole('list', { name: 'Offene Partien' }).getByRole('listitem')).toHaveCount(1)
 })

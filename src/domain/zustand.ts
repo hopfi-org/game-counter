@@ -75,3 +75,8 @@ export function schlageSpielerVor(zustand: Zustand, spielId: Id): SpielerEingabe
   const letzte = partien.find((p) => p.spielId === spielId) ?? partien[0]
   return letzte ? letzte.spieler.map(({ name, kuerzel }) => ({ name, kuerzel })) : []
 }
+
+/** Die aktuell offene Partie: die zuletzt angelegte, die noch nicht beendet ist. */
+export function offenePartie(zustand: Zustand): Partie | undefined {
+  return [...zustand.partien].reverse().find((p) => p.status === 'offen')
+}

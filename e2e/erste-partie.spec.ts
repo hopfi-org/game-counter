@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, rundenZeilen, tippe } from './helfer'
 
 test('schlägt Kürzel vor und verhindert doppelte Kürzel', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Neue Partie' }).click()
   await page.getByLabel('Spiel', { exact: true }).selectOption({ label: 'Freies Spiel' })
   const formular = page.getByRole('group', { name: 'Spieler' })

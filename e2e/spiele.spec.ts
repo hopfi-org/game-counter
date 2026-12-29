@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { erfasseRunde, legePartieAn } from './helfer'
 
 test('bringt die mitgelieferten Spiele mit; gelöschte kommen nicht wieder', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Spiele' }).click()
   const spiele = page.getByRole('list', { name: 'Spiele' }).getByRole('listitem')
   await expect(spiele).toHaveText([/^Phase 10/, /^Flip 7/, /^Würfeln/, /^Freies Spiel/])
@@ -27,7 +27,7 @@ test('zeigt bei Flip 7 einen Hinweis, sobald jemand 200 Punkte erreicht', async 
 })
 
 test('legt ein eigenes Spiel an und startet daraus eine Partie', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Spiele' }).click()
   await page.getByRole('link', { name: 'Neues Spiel' }).click()
   await page.getByLabel('Name').fill('Rommé')
@@ -46,7 +46,7 @@ test('bearbeitet ein Spiel, ohne bestehende Partien zu verändern', async ({ pag
   await legePartieAn(page, 'Flip 7', ['Helmut'])
   const partieUrl = page.url()
 
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Spiele' }).click()
   await page.getByRole('link', { name: 'Flip 7 bearbeiten' }).click()
   await page.getByLabel('Zielpunktzahl in Punkten').fill('50')
@@ -67,7 +67,7 @@ test('ändert Einstellungen nur für die laufende Partie', async ({ page }) => {
   await erfasseRunde(page, [120])
   await expect(page.getByRole('status')).toContainText('Zielpunktzahl 100 erreicht')
 
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('link', { name: 'Spiele' }).click()
   await expect(page.getByRole('list', { name: 'Spiele' }).getByRole('listitem').nth(1)).toContainText('Ziel 200')
 })
