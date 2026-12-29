@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { erfasseRunde, legePartieAn, liste, summenZeilen } from './helfer'
+import { erfasseRunde, legePartieAn, liste, summenZeilen, waehleAnsicht } from './helfer'
 
 test('listet offene und beendete Partien; beendete sind schreibgeschützt', async ({ page }) => {
   await legePartieAn(page, 'Flip 7', ['Helmut', 'Anna'])
@@ -8,10 +8,10 @@ test('listet offene und beendete Partien; beendete sind schreibgeschützt', asyn
   await page.getByRole('button', { name: 'Partie beenden' }).click()
 
   await expect(page.getByText(/Endstand – beendet am/)).toBeVisible()
-  expect(await summenZeilen(page)).toEqual(['1. AN (führt) 50', '2. HE 30'])
   await expect(page.getByRole('button', { name: 'Neue Runde' })).toHaveCount(0)
-  await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Liste' }).click()
   await expect(liste(page).getByRole('button', { name: /Runde 1/ })).toHaveCount(0)
+  await waehleAnsicht(page, 'Summe')
+  expect(await summenZeilen(page)).toEqual(['1. AN (führt) 50', '2. HE 30'])
 
   await legePartieAn(page, 'Würfeln', ['Kurt'])
   await page.goto('./')

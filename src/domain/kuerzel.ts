@@ -1,4 +1,5 @@
-import type { SpielerEingabe } from './typen'
+import { neueId } from './id'
+import type { Spieler, SpielerEingabe } from './typen'
 import { DomaenenFehler } from './typen'
 
 function normalisiert(kuerzel: string): string {
@@ -38,4 +39,9 @@ export function pruefeSpieler(spieler: SpielerEingabe, vergeben: readonly string
   if (!spieler.name.trim()) throw new DomaenenFehler('Bitte für jeden Spieler einen Namen eingeben.')
   const fehler = kuerzelFehler(spieler.kuerzel, vergeben)
   if (fehler) throw new DomaenenFehler(fehler)
+}
+
+/** Legt einen Spieler an; das Kürzel wird in Großbuchstaben gespeichert. */
+export function neuerSpieler(eingabe: SpielerEingabe): Spieler {
+  return { id: neueId(), name: eingabe.name.trim(), kuerzel: normalisiert(eingabe.kuerzel) }
 }

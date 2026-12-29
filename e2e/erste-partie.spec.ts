@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, tippe } from './helfer'
+import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, rundenZeilen, tippe } from './helfer'
 
 test('schlägt Kürzel vor und verhindert doppelte Kürzel', async ({ page }) => {
   await page.goto('./')
@@ -45,7 +45,7 @@ test('zeigt in der Eingabe den Spieler groß an und verwirft beim Abbrechen', as
   await dialog.getByRole('button', { name: 'Abbrechen' }).click()
 
   await expect(dialog).toBeHidden()
-  await expect(liste(page).locator('tbody tr')).toHaveCount(0)
+  await expect(rundenZeilen(page)).toHaveCount(0)
   expect(await summen(page)).toEqual(['0', '0'])
 })
 

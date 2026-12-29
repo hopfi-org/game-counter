@@ -1,6 +1,6 @@
 import { pruefeEinstellungen } from './einstellungen'
 import { neueId } from './id'
-import { pruefeSpieler } from './kuerzel'
+import { neuerSpieler, pruefeSpieler } from './kuerzel'
 import type { Ansicht, Einstellungen, Eintrag, EintragEingabe, Id, Partie, Spiel, SpielerEingabe } from './typen'
 import { DomaenenFehler } from './typen'
 
@@ -12,7 +12,7 @@ export function neuePartie(spiel: Spiel, spieler: readonly SpielerEingabe[], jet
     spielId: spiel.id,
     spielName: spiel.name,
     einstellungen: { ...spiel.einstellungen },
-    spieler: spieler.map((s) => ({ id: neueId(), name: s.name.trim(), kuerzel: s.kuerzel.trim() })),
+    spieler: spieler.map(neuerSpieler),
     runden: [],
     status: 'offen',
     erstelltAm: jetzt.toISOString(),
@@ -88,8 +88,7 @@ export function aendereEinstellungen(partie: Partie, einstellungen: Einstellunge
 export function fuegeSpielerHinzu(partie: Partie, spieler: SpielerEingabe): Partie {
   pruefeOffen(partie)
   pruefeSpieler(spieler, partie.spieler.map((s) => s.kuerzel))
-  const neu = { id: neueId(), name: spieler.name.trim(), kuerzel: spieler.kuerzel.trim() }
-  return { ...partie, spieler: [...partie.spieler, neu] }
+  return { ...partie, spieler: [...partie.spieler, neuerSpieler(spieler)] }
 }
 
 /** Entfernt einen Spieler, solange er keine Punktwerte hat. */

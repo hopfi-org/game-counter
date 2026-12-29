@@ -42,7 +42,7 @@ export function PartieSeite({ zustand, setZustand, partieId }: SeitenProps & { p
 
   const beenden = () => {
     if (confirm('Partie beenden? Danach sind keine Eingaben mehr möglich.')) {
-      aendere((p) => setzeAnsicht(beendePartie(p), 'summe'))
+      aendere((p) => beendePartie(p))
     }
   }
   const loeschen = () => {

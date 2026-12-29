@@ -62,6 +62,11 @@ describe('Partie anlegen', () => {
     expect(partie.spielName).toBe('Freies Spiel')
   })
 
+  it('speichert Kürzel in Großbuchstaben', () => {
+    const { partie } = legePartieAn(zustand, spielId, [{ name: 'Helmut', kuerzel: ' he ' }])
+    expect(partie.spieler[0].kuerzel).toBe('HE')
+  })
+
   it('verlangt mindestens einen Spieler', () => {
     expect(() => legePartieAn(zustand, spielId, [])).toThrow(DomaenenFehler)
   })

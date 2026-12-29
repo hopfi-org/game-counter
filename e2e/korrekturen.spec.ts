@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, tippe } from './helfer'
+import { erfasseRunde, legePartieAn, liste, rundenZellen, summen, rundenZeilen, tippe } from './helfer'
 
 test('korrigiert einen einzelnen Punktwert durch Antippen der Zelle', async ({ page }) => {
   await legePartieAn(page, 'Freies Spiel', ['Helmut', 'Anna'])
@@ -37,11 +37,11 @@ test('löscht eine Runde nach Rückfrage', async ({ page }) => {
 
   page.once('dialog', (d) => d.dismiss())
   await liste(page).getByRole('button', { name: 'Runde 2 löschen' }).click()
-  await expect(liste(page).locator('tbody tr')).toHaveCount(3)
+  await expect(rundenZeilen(page)).toHaveCount(3)
 
   page.once('dialog', (d) => d.accept())
   await liste(page).getByRole('button', { name: 'Runde 2 löschen' }).click()
-  await expect(liste(page).locator('tbody tr')).toHaveCount(2)
+  await expect(rundenZeilen(page)).toHaveCount(2)
   expect(await rundenZellen(page, 2)).toEqual(['5', '6'])
   expect(await summen(page)).toEqual(['6', '8'])
 })

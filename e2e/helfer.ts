@@ -51,15 +51,25 @@ export function liste(page: Page) {
   return page.getByRole('table', { name: 'Runden' })
 }
 
-/** Inhalt der Summenzeile (ohne Beschriftung und Aktionsspalte). */
-export async function summen(page: Page) {
-  return (await liste(page).locator('tfoot tr td:not(:last-child)').allInnerTexts()).map((t) => t.trim())
+/** Texte der Spielerzellen einer Tabellenzeile (ohne Zeilenkopf und Aktionsspalte). */
+async function spielerZellen(zeile: Locator) {
+  const texte = (await zeile.getByRole('cell').allInnerTexts()).map((t) => t.trim())
+  return texte.slice(0, -1)
 }
 
-/** Zellen einer Runde (1-basiert), ohne Rundennummer. */
+/** Inhalt der Summenzeile. */
+export async function summen(page: Page) {
+  return spielerZellen(liste(page).getByRole('row').last())
+}
+
+/** Zellen einer Runde (1-basiert). */
 export async function rundenZellen(page: Page, runde: number) {
-  const zeile = liste(page).locator('tbody tr').nth(runde - 1)
-  return (await zeile.locator('td:not(:last-child)').allInnerTexts()).map((t) => t.trim())
+  return spielerZellen(liste(page).getByRole('row').nth(runde))
+}
+
+/** Zeilen der Runden: alle Zeilen ohne Kopf- und Summenzeile. */
+export function rundenZeilen(page: Page) {
+  return liste(page).getByRole('row').filter({ has: page.getByRole('button', { name: /^Runde \d+ löschen$/ }) })
 }
 
 /** Zeilen der Summenansicht als „Rang Kürzel Punkte“, z. B. „1. AN 40“. */

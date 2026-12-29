@@ -5,14 +5,14 @@ test('bringt die mitgelieferten Spiele mit; gelöschte kommen nicht wieder', asy
   await page.goto('./')
   await page.getByRole('link', { name: 'Spiele' }).click()
   const spiele = page.getByRole('list', { name: 'Spiele' }).getByRole('listitem')
-  await expect(spiele.locator('strong')).toHaveText(['Phase 10', 'Flip 7', 'Würfeln', 'Freies Spiel'])
+  await expect(spiele).toHaveText([/^Phase 10/, /^Flip 7/, /^Würfeln/, /^Freies Spiel/])
   await expect(spiele.nth(2)).toContainText('Viel gewinnt · Ziel 10.000 · Nuller-Regel 3')
 
   page.once('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Flip 7 löschen' }).click()
-  await expect(spiele.locator('strong')).toHaveText(['Phase 10', 'Würfeln', 'Freies Spiel'])
+  await expect(spiele).toHaveText([/^Phase 10/, /^Würfeln/, /^Freies Spiel/])
   await page.reload()
-  await expect(spiele.locator('strong')).toHaveText(['Phase 10', 'Würfeln', 'Freies Spiel'])
+  await expect(spiele).toHaveText([/^Phase 10/, /^Würfeln/, /^Freies Spiel/])
 })
 
 test('zeigt bei Flip 7 einen Hinweis, sobald jemand 200 Punkte erreicht', async ({ page }) => {

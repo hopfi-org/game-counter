@@ -15,7 +15,7 @@ interface Props {
 export function Korrektur({ spieler, runde, eintrag, mitPhasen, onSpeichern, onAbbrechen }: Props) {
   const [wert, setWert] = useState(() => wertAus(eintrag.punkte))
   const [phase, setPhase] = useState(eintrag.phaseGeschafft)
-  const speichern = () => onSpeichern({ punkte: zahl(wert), phaseGeschafft: mitPhasen && phase })
+  const speichern = () => onSpeichern({ punkte: zahl(wert), phaseGeschafft: mitPhasen ? phase : eintrag.phaseGeschafft })
 
   return (
     <div class="eingabe" role="dialog" aria-modal="true" aria-label="Punktwert korrigieren">

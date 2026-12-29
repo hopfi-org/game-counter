@@ -72,6 +72,6 @@ export function loeschePartie(zustand: Zustand, partieId: Id): Zustand {
  */
 export function schlageSpielerVor(zustand: Zustand, spielId: Id): SpielerEingabe[] {
   const partien = [...zustand.partien].reverse()
-  const vorlage = partien.find((p) => p.spielId === spielId) ?? partien[0]
-  return vorlage ? vorlage.spieler.map(({ name, kuerzel }) => ({ name, kuerzel })) : []
+  const letzte = partien.find((p) => p.spielId === spielId) ?? partien[0]
+  return letzte ? letzte.spieler.map(({ name, kuerzel }) => ({ name, kuerzel })) : []
 }

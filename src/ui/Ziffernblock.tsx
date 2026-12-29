@@ -35,7 +35,9 @@ export function Ziffernblock({ wert, onChange, onEnter }: { wert: Wert; onChange
   // Physische Tastatur (Desktop) als Abkürzung.
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
+      // Eingabefelder und fokussierte Knöpfe (z. B. „Abbrechen“) behalten ihre eigene Tastenwirkung.
       if (e.target instanceof HTMLInputElement) return
+      if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return
       if (/^\d$/.test(e.key)) ziffer(e.key)
       else if (e.key === '-' || e.key === '+') vorzeichen()
       else if (e.key === 'Backspace') loesche()
